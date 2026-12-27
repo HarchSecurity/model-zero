@@ -1,0 +1,4 @@
+
+# Core runtime (protection layer, config) is intentionally dependency-light.
+# Full training / inference stack:  pip install -e ".[training]"
+pyyaml>=6.0
