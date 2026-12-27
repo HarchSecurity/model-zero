@@ -86,6 +86,33 @@ engine = SafeEngine(lambda prompt: "some model output")
 result = engine.generate(system="You are HARCH-ZERO...", user="hello")
 ```
 
+### CLI & OpenAI-compatible server
+
+The package ships a CLI with a built-in server that speaks the
+OpenAI chat-completions format, so existing tools can point at HARCH-ZERO
+unchanged — with the protection layer always in the path:
+
+```bash
+# one-shot protected chat
+harch-zero chat "Summarize the risk of CVE-2021-44228" --backend transformers
+
+# serve OpenAI-compatible /v1/chat/completions on localhost
+harch-zero serve --host 0.0.0.0 --port 8000 --backend transformers
+```
+
+```bash
+curl localhost:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"messages": [{"role": "user", "content": "audit this snippet"}]}'
+```
+
+Responses carry a `harch_protection` field listing every protection-layer
+finding (canary leaks, secret hits, egress violations, injection risk) for
+that completion, and `finish_reason: "blocked"` when the response was
+withheld. A deterministic `--backend echo` mode exists for CI and smoke
+tests; the pentest and whitebox agents consume this same API through the
+[inference gateway](https://github.com/HarchSecurity/infra).
+
 ## Training
 
 ```bash
