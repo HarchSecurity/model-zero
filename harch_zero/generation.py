@@ -68,4 +68,12 @@ class SafeEngine:
         text = "[blocked: protection layer] " + " ".join(
             f"{f['type']};" for f in findings
         ) if blocked else clean
+
+        # Proprietary-model tracing: mark every served response for the
+        # requesting customer (no-op unless watermarking is configured).
+        if cfg.watermark and cfg.watermark_customer and not blocked:
+            from .protection.watermark import Watermarker
+            text = Watermarker(cfg.watermark_secret).mark(
+                text, cfg.watermark_customer)
+
         return ChatResult(text=text, blocked=blocked, findings=findings)

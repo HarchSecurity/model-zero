@@ -46,13 +46,27 @@ HARCH-ZERO v0.x adapter
   | in every sys-  | screening on  | output risk      |
   | tem prompt     | every output  | scoring          |
   +----------------+----------------+------------------+
+        |
+        |  proprietary-model tracing (gateway mode)
+        v
+  +--------------------------------------------------+
+  | Watermarker                                      |
+  | invisible per-customer marks on every served     |
+  | response - leak attribution to the exact API     |
+  | key (traitor tracing)                            |
+  +--------------------------------------------------+
 ```
+
+The protection layer is defense-in-depth **inward** (canaries, exfil,
+injection) and **outward** (watermarking): the same runtime that stops the
+model leaking *to* you also proves, on any leaked transcript, that the text
+came from *our* gateway and which key produced it.
 
 ## Repository layout
 
 ```text
 harch_zero/            inference package (model loading + safe generation)
-  protection/          CanaryGuard, ExfilFilter, InjectionShield
+  protection/          CanaryGuard, ExfilFilter, InjectionShield, Watermarker
 training/              QLoRA fine-tuning pipeline (transformers + peft + trl)
 configs/               training configs (zero_v01_qlora.yaml)
 evals/                 leak-suite: system-prompt extraction attack battery

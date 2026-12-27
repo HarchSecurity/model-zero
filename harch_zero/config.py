@@ -21,6 +21,11 @@ class ProtectionConfig:
     redact_secrets: bool = True
     egress_allowlist: tuple = ("harchsecurity.tech", "github.com")
     injection_threshold: float = 0.6
+    # Proprietary-model watermarking: every gateway response is traceable
+    # to the customer key that requested it (traitor tracing).
+    watermark: bool = False
+    watermark_customer: str = ""
+    watermark_secret: str = ""
 
     @classmethod
     def default(cls) -> "ProtectionConfig":
