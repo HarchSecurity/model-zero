@@ -1,12 +1,16 @@
 
 # HARCH-ZERO
 
-> **Harch Security Model Zero** — the open cybersecurity foundation model built on
-> [GLM-5.3-Flash](https://huggingface.co/zai-org). Base of the entire Harch model family.
+> **Harch Security Model Zero** — Harch Security's proprietary cybersecurity
+> foundation model, built on [GLM-5.3-Flash](https://huggingface.co/zai-org).
+> Base of the entire Harch model family.
 
-HARCH-ZERO is Harch Security's "model zero": one open, security-specialized model
+HARCH-ZERO is Harch Security's "model zero": one security-specialized model
 from which every Harch task model is derived — authorized pentest reasoning,
 white-box code audit, GitHub PR security review and vulnerability research.
+The model, its adapters and all derived weights are **Harch Security
+property** and are never published as open weights; access is provided
+through hosted, protected endpoints.
 
 | Derived specialist | Repository |
 | --- | --- |
@@ -17,11 +21,12 @@ white-box code audit, GitHub PR security review and vulnerability research.
 
 ## Why GLM-5.3-Flash
 
-- **Open weights** — fully reproducible fine-tunes and independent audits.
-- **Strong reasoning / throughput trade-off** — suited to long security contexts
-  (code, diffs, logs, scan output).
+- **Excellent reasoning / throughput trade-off** — suited to long security
+  contexts (code, diffs, logs, scan output).
 - **Solid multilingual + coding base** — security work is code-heavy and
   international by nature.
+- **Permissive base for proprietary adaptation** — our QLoRA adapters and
+  the HARCH-ZERO checkpoints they produce remain exclusively ours.
 
 ## Architecture
 
@@ -160,7 +165,10 @@ Details in [ROADMAP.md](ROADMAP.md).
 
 ## License & acceptable use
 
-Code: Apache-2.0. Model weights and their use are governed by the Acceptable
-Use Policy in [model-card.md](model-card.md). Harch Security models are built
-for **authorized** security work — signed scopes, written authorization,
-defensive research.
+This repository and everything in it — code, training pipeline, protection
+layer, and all model weights trained with it — are the **proprietary property
+of Harch Corp (Harch Security)** under the license in [LICENSE](LICENSE).
+The model is not open source and not open weight: weights are hosted
+privately and served only through Harch-operated, protected endpoints.
+Harch Security models are built for **authorized** security work — signed
+scopes, written authorization, defensive research.

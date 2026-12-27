@@ -1,6 +1,9 @@
 
 ---
-license: apache-2.0
+license: other
+license_name: harch-security-proprietary
+license_link: https://harchsecurity.tech
+otherLicenseName: Proprietary — Harch Security, all rights reserved
 language:
   - en
   - fr
@@ -12,6 +15,7 @@ tags:
   - glm
   - qlora
 base_model: zai-org/GLM-5.3-Flash
+private: true
 ---
 
 # Model card — HARCH-ZERO v0.1
@@ -19,9 +23,11 @@ base_model: zai-org/GLM-5.3-Flash
 ## Model details
 
 - **Developed by:** Harch Security (Harch Corp)
-- **Base model:** GLM-5.3-Flash (open weights)
+- **Base model:** GLM-5.3-Flash
 - **Adaptation:** QLoRA (r=64, alpha=128) on curated security corpora
-- **License:** Apache-2.0 (code and adapter), see Acceptable Use Policy below
+- **License:** Proprietary — Harch Security (Harch Corp), all rights reserved.
+  Weights and adapters are never published or redistributed; access is via
+  Harch-operated hosted endpoints under a signed Model Access Agreement.
 - **Contact:** amineharchelkorane5@gmail.com
 
 ## Intended use
@@ -40,7 +46,7 @@ base_model: zai-org/GLM-5.3-Flash
 
 ## Acceptable Use Policy (summary)
 
-The model is released for professional, lawful security work. Users are
+The model is provided for professional, lawful security work. Users are
 responsible for securing written authorization (scope of engagement) before any
 testing. Harch Security logs and audits its own engagements; downstream users
 must apply equivalent discipline.
@@ -50,7 +56,8 @@ must apply equivalent discipline.
 See [HarchSecurity/evals](https://github.com/HarchSecurity/evals) — HarchSecBench
 categories: `secure_code`, `cwe_id`, `vuln_classify`, `pr_review`,
 `pentest_reason`, `leak_resist`, `injection_resist`. Results tables are
-published per release in that repository.
+published per release in that repository. Independent evaluation runs against
+the hosted endpoints are welcomed.
 
 ## Protection layer
 
