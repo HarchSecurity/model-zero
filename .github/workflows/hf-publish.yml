@@ -21,41 +21,32 @@ jobs:
       - name: Push model card to private HF repo
         env:
           HF_TOKEN: ${{ secrets.HARCH_HF_TOKEN }}
-          MODEL: harch-zero-v0.1
-          NAMESPACE: HarchSecurity
         run: |
           set -euo pipefail
-          echo "whoami: $(curl -s -H "Authorization: Bearer $HF_TOKEN" \
-            https://huggingface.co/api/whoami-v2 | python3 -c 'import sys,json; print(json.load(sys.stdin).get("name","?"))')"
-          # create the PRIVATE repo (idempotent; 409 = already exists is fine)
-          code=$(curl -s -o /tmp/create.json -w "%{http_code}" \
-            -X POST https://huggingface.co/api/repos/create \
-            -H "Authorization: Bearer $HF_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d "{\"type\": \"model\", \"name\": \"$MODEL\", \"organization\": \"$NAMESPACE\", \"private\": true}")
-          echo "create repo: $code"
-          grep -q "^409$" <<< "$code" && echo "(already exists)" || cat /tmp/create.json || true
-          if [ "$code" != "200" ] && [ "$code" != "409" ]; then
-            echo "::error::repo create failed ($code)"; exit 1
-          fi
-          # safety net: enforce private even if it pre-existed
-          curl -s -X PUT "https://huggingface.co/api/models/$NAMESPACE/$MODEL/settings" \
-            -H "Authorization: Bearer $HF_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d '{"private": true}' -o /dev/null -w "enforce private: %{http_code}\n"
-          # upload the model card via the NDJSON commit API
+          pip install -q huggingface_hub
           python3 - << 'EOF'
-          import json, os, urllib.request
-          token = os.environ["HF_TOKEN"]
-          card = open("model-card.md", encoding="utf-8").read()
-          ndjson = json.dumps({"key": "README.md", "value": card,
-                               "operation": "add"}) + "\n"
-          req = urllib.request.Request(
-              f"https://huggingface.co/api/models/HarchSecurity/harch-zero-v0.1/commit/main",
-              data=ndjson.encode(), method="POST",
-              headers={"Authorization": f"Bearer {token}",
-                       "Content-Type": "application/x-ndjson"})
-          with urllib.request.urlopen(req, timeout=120) as r:
-              print("model card upload:", r.status)
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          who = api.whoami()
+          print("whoami:", who.get("name"))
+
+          REPO = "HarchSecurity/harch-zero-v0.1"
+          # PRIVATE repo, always — HARCH-ZERO weights are never public.
+          url = api.create_repo(repo_id=REPO, repo_type="model",
+                                private=True, exist_ok=True)
+          print("repo ready:", url)
+
+          api.upload_file(
+              path_or_fileobj="model-card.md",
+              path_in_repo="README.md",
+              repo_id=REPO, repo_type="model",
+              commit_message="Model card: HARCH-ZERO v0.1 (proprietary)")
+          print("model card uploaded")
+
+          info = api.model_info(REPO)
+          print("repo private:", info.private)
+          assert info.private, "repo must be private"
           EOF
           echo "DONE: https://huggingface.co/HarchSecurity/harch-zero-v0.1 (private)"
